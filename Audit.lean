@@ -22,6 +22,9 @@ open PositiveInterpolation
 #print axioms PositiveInterpolation.Window.lemma611
 #print axioms PositiveInterpolation.Window.Example.model
 
+#print axioms PositiveInterpolation.Window.Example.triple_interpolation
+#print axioms PositiveInterpolation.Window.Example.triple_half_line
+
 -- Regression checks for both signs, repeated nodes, and finite-list padding.
 example {r : ℝ} (hr : 0 < r) :
     copies (fun i => if i < 2 then r else 0) (-r) 3 = 2 := by

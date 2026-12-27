@@ -82,4 +82,54 @@ def model (k : ℕ) (b : ℝ) (hb : 1 < b) :
     rw [pow_zero,mul_one,Pi.pow_apply,norm_pow,← mul_pow]
     exact one_le_pow₀ h1
 
+open scoped ContDiff
+
+/-- Three prescribed derivatives come from cluster -1 only. -/
+theorem triple_interpolation {J : Type} {f : J → ℝ → ℝ} (hf : Decays 1 f) (n : ℤ) (u : ℝ) :
+    ∃ v : J → ℝ → ℂ, ∀ t, ContDiff ℝ ∞ (v t) ∧ ∀ j < 3,
+      iteratedDeriv j (Strip.transform (v t)) 0 =
+        if n = -1 then iteratedDeriv j (Strip.transform (Strip.asC (f t))) 0 else 0 := by
+  obtain ⟨v,h⟩ := lemma610 (model 3 2 (by norm_num)) hf n u
+  refine ⟨v, fun t => ⟨(h t).1,fun j hj => ?_⟩⟩
+  have h0 := (h t).2.1 0 j (by simpa [Example.mult] using hj)
+  change _ = if n = cuts.owner 0 then _ else _ at h0
+  simpa only [zero_cluster,node,Complex.ofReal_zero,zero_mul] using h0
+
+theorem triple : Nodes (Example.mult 3) (3 / Real.log 2) 1 := by
+  classical
+  have h2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  refine ⟨by norm_num,by positivity,?_,?_,?_,?_⟩
+  · apply (Set.countable_singleton (0:ℝ)).mono
+    intro x hx
+    by_contra hn
+    exact hx (if_neg hn)
+  · intro x; simp [Example.mult]
+  · intro x hx hm
+    exact (hm (if_neg hx.ne')).elim
+  · intro k s _
+    have le : ∑ x ∈ s, Example.mult 3 x ≤ 3 := by
+      simp only [Example.mult,Finset.sum_ite_eq']
+      split <;> norm_num
+    calc
+      _ ≤ (3:ℝ) := by exact_mod_cast le
+      _ = 3 / Real.log 2 * Real.log 2 := by field_simp
+      _ ≤ _ := mul_le_mul_of_nonneg_left (Real.log_le_log (by norm_num) (by simp)) (by positivity)
+
+/-- Apply the support step to the closed right half-line. -/
+theorem triple_half_line {J : Type} {f : J → ℝ → ℝ} (hf : Decays 1 f) :
+    ∃ (p g : J → ℝ → ℝ) (c : ℕ → ℝ), Decays 2 p ∧ Decays 1 g ∧
+      (∀ t, tsupport (p t) ⊆ Set.Ici 0) ∧
+      ∀ t j, j < 3 → iteratedDeriv j (Strip.transform (Strip.asC (p t + g t))) 0 =
+        iteratedDeriv j (Strip.transform (Strip.asC (f t))) 0 + (c j : ℂ) := by
+  have hr : room (Set.Ici 0) 1 := by
+    intro L hL
+    refine ⟨L/2,by rw [abs_of_pos (by linarith)]; linarith,?_⟩
+    intro x hx
+    exact show 0 ≤ x by linarith [(abs_le.mp hx).1]
+  obtain ⟨p,g,c,hp,hg,_,_,hs,hj,_⟩ := lemma611
+    (model 3 (rate 1 2 1) (by norm_num [rate])) triple (by norm_num) le_rfl
+    (le_refl (1:ℝ)) isClosed_Ici hr hf
+  refine ⟨p,g,c,hp,hg,hs,fun t j h => ?_⟩
+  simpa [node] using hj t 0 j (by simpa [Example.mult] using h)
+
 end PositiveInterpolation.Window.Example
