@@ -8,6 +8,10 @@ open PositiveInterpolation
 #print axioms PositiveInterpolation.Strip.Control.estimate
 #print axioms PositiveInterpolation.Window.tail_scale
 #print axioms PositiveInterpolation.Window.keep_scale
+#print axioms PositiveInterpolation.Window.support_step
+#print axioms PositiveInterpolation.Window.Family.packets
+#print axioms PositiveInterpolation.Window.cut_bounds
+#print axioms PositiveInterpolation.Strip.Fast.jet_eq
 
 -- Regression checks for both signs, repeated nodes, and finite-list padding.
 example {r : ℝ} (hr : 0 < r) :
