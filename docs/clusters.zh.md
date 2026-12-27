@@ -79,7 +79,18 @@ P_1=\sum_n\psi_n p_n,\quad f_1=\sum_n(1-\psi_n)p_n .
 C_j' e^{H/\delta}e^{a|u_n|}r_n^{M+j}M_n e^{-b|x-u_n|}.
 ```
 
-这里 $`H=b\pi D\log 2`$，标签数不会进入常数。记 $`N_l=\|f\|_{a,l}`$。轮廓上直接积分或分部积分 $`l`$ 次得到 $`M_n\le c_l N_l/r_n^l`$。具体地，$`|\Im w-n|\le2`$，当 $`|n|\ge4`$ 时 $`|w|\ge r_n/3`$，余下有限个 $`n`$ 用零阶界即可。
+这里 $`H=b\pi D\log 2`$，标签数不会进入常数。记 $`N_l=\|f\|_{a,l}`$。下面给出 (6.6) 的一个统一常数。令 $`I_a=\int_{\mathbb R}e^{-a|x|/2}\,dx=4/a`$。在轮廓上，分部积分的边界项由指数衰减消失，所以
+
+```math
+(-w)^l F(w)=\int_{\mathbb R}e^{wx}f^{(l)}(x)\,dx,
+\qquad |w|^l |F(w)|\le I_a N_l.
+```
+
+结合零阶界和 $`N_0\le N_l`$，可以把左侧的 $`|w|^l`$ 换成 $`\max(1,|w|)^l`$。由 $`|\Im w-n|\le2`$ 得 $`r_n\le4+|w|\le5\max(1,|w|)`$。对全部标签和轮廓取上确界即得
+
+```math
+M_n\le 5^l I_a N_l r_n^{-l}.
+```
 
 **保留部分。** 乘 $`e^{B|x|}`$ 后的空间因子至多为 $`e^{(a+B)CL_n}`$。取 $`l=j+k`$，得到
 

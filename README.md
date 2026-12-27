@@ -32,11 +32,14 @@ Take the increasing pointwise limit and smooth once with a scaled compactly supp
 
 [中文证明与定量估计 · Lemmas 6.10 and 6.11](docs/clusters.zh.md)
 
+The combined Lean theorem is [Contours.support](PositiveInterpolation/Contours.lean). It takes contour geometry, the two ordinary Cauchy identities, and a smooth input family with common weighted derivative bounds. It constructs both nonnegative functions and a shared correction at zero. The proof uses the supremum over all labels and all contour points, including zero in the set so empty label types are allowed.
+
+* [Decay](PositiveInterpolation/Decay.lean) proves (6.6) by repeated integration by parts with an explicit constant independent of the labels. [Moments](PositiveInterpolation/Moments.lean) proves differentiability on the full open strip.
 * **6.10, conditional on contour data.** [Cluster](PositiveInterpolation/Cluster.lean) proves the jet orders and (6.7) from [Control](PositiveInterpolation/Contour.lean), a [bounded boundary functional](PositiveInterpolation/Boundary.lean) and the ordinary Cauchy formula for the rescaled input near each node. The concrete rectangle functional and its Cauchy formula have not yet been instantiated. [Gaussian](PositiveInterpolation/Gaussian.lean), [ShiftLine](PositiveInterpolation/ShiftLine.lean) and [Invert](PositiveInterpolation/Invert.lean) prove the derivative bounds, rectangular line shift and exact Fourier inversion on the strip.
 * **6.11, construction from the packet estimates.** [Scales](PositiveInterpolation/Scales.lean) verifies the shorter logarithmic windows with coefficient M + 3. Both retained and discarded terms have a summable inverse-square majorant. [OneStep](PositiveInterpolation/OneStep.lean) proves the support, positivity, smoothness, exact jet identities and derivative bounds, using the existence of packets as input. [Link](PositiveInterpolation/Link.lean) supplies those packets from the contour family and (6.6). The real correction at zero is shared across labels.
 * [Moments](PositiveInterpolation/Moments.lean) proves the moment definition of a jet equals the complex derivative. [JetOrder](PositiveInterpolation/JetOrder.lean) and [JetSum](PositiveInterpolation/JetSum.lean) connect orders, translations, real parts and summation. [Cutoff](PositiveInterpolation/Cutoff.lean) provides a fixed smooth cutoff with uniform bounds, used by [Partition](PositiveInterpolation/Partition.lean) and [Step](PositiveInterpolation/Step.lean).
 
-The constants are encoded explicitly. In the Lean statements N(l) includes the integration-by-parts constant multiplying the input seminorm of order l. The output bounds are stated for every derivative order individually. Taking a finite maximum gives the seminorm estimates.
+The constants are encoded explicitly. In Contours.support, N(l) bounds the input seminorm of order l. The internal packet estimates absorb the integration-by-parts constant into this bound. The output bounds are stated for every derivative order individually. Taking a finite maximum gives the seminorm estimates.
 
 ## Verify
 

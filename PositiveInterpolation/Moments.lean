@@ -17,19 +17,23 @@ def jet (j : ℕ) (z : ℂ) (f : ℝ → ℂ) := transform (mulX^[j] f) z
 
 variable {f : ℝ → ℂ} {a C : ℝ} {z : ℂ}
 
-theorem Fast.x (h : Fast f a C) : Fast (mulX f) (a/2) (C/(a/2)) := by
+theorem Fast.x_gap (h : Fast f a C) {d : ℝ} (hd : 0 < d) (hd₁ : d < a) : Fast (mulX f) (a-d) (C/d) := by
   have ha := h.rate
   have hc := h.pos
   have hf := h.cont
-  refine ⟨by positivity, by positivity, by unfold mulX; fun_prop, ?_⟩
+  refine ⟨sub_pos.mpr hd₁, by positivity, by unfold mulX; fun_prop, ?_⟩
   intro x
   rw [mulX, norm_mul, Complex.norm_real, Real.norm_eq_abs]
-  have hx : |x| ≤ exp (a/2*|x|) / (a/2) := by
+  have hx : |x| ≤ exp (d*|x|) / d := by
     rw [le_div_iff₀ (by positivity)]
-    linarith [add_one_le_exp (a/2*|x|)]
+    linarith [add_one_le_exp (d*|x|)]
   apply (mul_le_mul (h.bound x) hx (abs_nonneg _) (by positivity)).trans_eq
-  rw [show -(a/2*|x|) = -(a*|x|) + a/2*|x| by ring, exp_add]
+  rw [show -((a-d)*|x|) = -(a*|x|) + d*|x| by ring, exp_add]
   ring
+
+theorem Fast.x (h : Fast f a C) : Fast (mulX f) (a/2) (C/(a/2)) := by
+  have := h.rate
+  simpa [show a - a/2 = a/2 by ring] using h.x_gap (d := a/2) (by positivity) (by linarith)
 
 theorem factors (ha : 0 < a) (j : ℕ) :
     ∃ d c : ℝ, 0 < d ∧ 0 ≤ c ∧ ∀ f C, Fast f a C → Fast (mulX^[j] f) d (C*c) := by
@@ -55,24 +59,28 @@ theorem Fast.int (h : Fast f a C) (hz : |z.re| < a) : Integrable (coeff f z) := 
   exact (show Continuous (coeff f z) by unfold coeff; fun_prop).aestronglyMeasurable
   exact Eventually.of_forall (h.est z)
 
-theorem Fast.derivative (h : Fast f a C) (hz : |z.re| < a/4) :
+theorem Fast.derivative_full (h : Fast f a C) (hz : |z.re| < a) :
     HasDerivAt (transform f) (transform (mulX f) z) z := by
   have ha := h.rate
   have hf := h.cont
-  let r := (a/4-|z.re|)/2
+  let d := (a-|z.re|)/3
+  have hd : 0 < d := by unfold d; linarith
+  have hx := h.x_gap hd (by unfold d; linarith [abs_nonneg z.re])
+  let r := d
   have hr : 0 < r := by unfold r; linarith
   have bd : ∀ᵐ x : ℝ, ∀ w ∈ Metric.ball z r, ‖coeff (mulX f) w x‖ ≤
-      C/(a/2) * exp (-(a/4*|x|)) := by
+      C/d * exp (-(d*|x|)) := by
     filter_upwards with x
     intro w hw
-    have hwr : |w.re| ≤ a/4 := by
+    have hwr : |w.re| ≤ a-2*d := by
       have ht := Complex.abs_re_le_norm (w-z)
       rw [Complex.sub_re] at ht
       rw [Metric.mem_ball, dist_eq_norm] at hw
       unfold r at hw
+      unfold d at *
       linarith [abs_sub_abs_le_abs_sub w.re z.re]
-    apply (h.x.est w x).trans
-    apply mul_le_mul_of_nonneg_left _ h.x.pos
+    apply (hx.est w x).trans
+    apply mul_le_mul_of_nonneg_left _ hx.pos
     rw [exp_le_exp, neg_le_neg_iff]
     exact mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)
   have hd : ∀ᵐ x : ℝ, ∀ w ∈ Metric.ball z r,
@@ -85,8 +93,12 @@ theorem Fast.derivative (h : Fast f a C) (hz : |z.re| < a/4) :
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := coeff f) (F' := coeff (mulX f)) hr
     (Eventually.of_forall fun w => (show Continuous (coeff f w) by unfold coeff; fun_prop).aestronglyMeasurable)
-    (h.int (by linarith : |z.re| < a)) (h.x.int (by linarith : |z.re| < a/2)).aestronglyMeasurable
-    bd ((decay_int (by positivity : 0 < a/4)).const_mul _) hd).2
+    (h.int (by linarith : |z.re| < a)) (hx.int (by unfold d; linarith : |z.re| < a-d)).aestronglyMeasurable
+    bd ((decay_int (by positivity : 0 < d)).const_mul _) hd).2
+
+theorem Fast.derivative (h : Fast f a C) (hz : |z.re| < a/4) :
+    HasDerivAt (transform f) (transform (mulX f) z) z := by
+  exact h.derivative_full (by linarith [h.rate])
 
 theorem Fast.jet_eq (h : Fast f a C) (hz : z.re = 0) (j : ℕ) :
     jet j z f = iteratedDeriv j (transform f) z := by
