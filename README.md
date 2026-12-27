@@ -8,21 +8,21 @@ A deterministic proof of **Lemma 6.7 (Positive majorant)** in OpenAI, [*Artin ho
 
 For a symmetric discrete set of real frequencies with symmetric multiplicities satisfying (6.1), let $\delta>0$ be any lower bound on the absolute values of the nonzero frequencies. For every $b>0$ we construct a smooth real function $q$ with
 
-$$
+```math
 q(x)\ge e^{-b|x|},\qquad
 \max_{k\le j}\sup_x e^{b|x|}|q^{(k)}(x)|
 \le C(b,D,j)\exp\left(\frac{b\pi D\log 2}{\delta}\right).
-$$
+```
 
-Its bilateral Laplace transform with kernel $e^{zx}$ is analytic on $|\Re z|<b$ and vanishes at every nonzero $i\gamma$ to at least the prescribed order. There is no separation assumption between distinct nonzero frequencies. The scope here ends at Lemma 6.7. The full positive interpolation theorem remains a separate problem.
+Its bilateral Laplace transform with kernel $e^{zx}$ is analytic on $|\Re z| < b$ and vanishes at every nonzero $i\gamma$ to at least the prescribed order. There is no separation assumption between distinct nonzero frequencies. The scope here ends at Lemma 6.7. The full positive interpolation theorem remains a separate problem.
 
 ## Why the construction works
 
 Start with $s(x)=1/\cosh(bx)$. For each positive frequency repeat the following operation according to its multiplicity, taking $h=\pi/(2\gamma)$.
 
-$$
+```math
 T_hf(x)=\cosh(bh)\frac{f(x+h)+f(x-h)}2.
-$$
+```
 
 The normalization makes $s\le T_hs\le \cosh^2(bh)s$. Positivity propagates these bounds through compositions. Each step costs at most $\min(2b|h|,b^2h^2)$ in the logarithm of the upper bound. Summing the linear estimate at low frequencies and the quadratic one at high frequencies gives the claimed dependence on $\delta$.
 

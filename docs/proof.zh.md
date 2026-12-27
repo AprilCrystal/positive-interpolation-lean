@@ -6,18 +6,18 @@
 
 设 $b,D,\delta>0$。对称实节点集 $\Gamma$ 有对称正整数重数，非零节点满足 $|\gamma|\ge\delta$，且
 
-$$
+```math
 \sum_{\gamma\in\Gamma\cap[u,u+1]}m_\gamma\le D\log(2+|u|).
-$$
+```
 
 求光滑实函数 $q\ge e^{-b|x|}$，使双边 Laplace 变换
 $\widehat q(z)=\int_{\mathbb R}e^{zx}q(x)\,dx$
 在每个非零节点 $i\gamma$ 至少有 $m_\gamma$ 阶零点，并满足
 
-$$
+```math
 \max_{0\le k\le j}\sup_x e^{b|x|}|q^{(k)}(x)|
 \le C_{b,D,j}\exp(H_{b,D}/\delta).
-$$
+```
 
 零频无需消去。关键是高频移动代价要按步长的平方计算，低频则只能按步长的一次方计算。
 
@@ -26,26 +26,26 @@ $$
 取 $s(x)=1/\cosh(bx)$，它介于 $e^{-b|x|}$ 与 $2e^{-b|x|}$ 之间。
 对每个正节点重复 $m_\gamma$ 次步长 $h=\pi/(2\gamma)$，按任意顺序排成序列，有限时末尾补零。令
 
-$$
+```math
 T_h f(x)=\cosh(bh)\frac{f(x+h)+f(x-h)}2 .
-$$
+```
 
 每步的变换乘子为 $\cosh(bh)\cosh(zh)$，它在 $\pm i\gamma$ 为零。
 归一化系数 $\cosh(bh)$ 的作用从下面的恒等式看得最清楚。写 $u=bx,v=bh$，则
 
-$$
+```math
 \frac{T_h s(x)}{s(x)}
 =\frac{\cosh^2u\cosh^2v}{\cosh^2u+\sinh^2v}
 \in[1,\cosh^2v].
-$$
+```
 
 分母来自 $\cosh(u+v)\cosh(u-v)$。分子减去分母为 $\sinh^2u\sinh^2v\ge0$。
 从 $F_0=s$ 开始，取 $F_n=T_{h_0}\cdots T_{h_{n-1}}s$。算子保序、线性，所以
 
-$$
+```math
 s\le F_n\le F_{n+1},\qquad
-F_n\le s\prod_{k<n}\cosh^2(bh_k).
-$$
+F_n\le s\prod_{k=0}^{n-1}\cosh^2(bh_k).
+```
 
 ## 一致常数
 
@@ -53,10 +53,10 @@ $$
 在 $(0,1]$ 中计重至多 $D\log 2$ 个节点，每个代价至多 $b\pi/\delta$。
 在 $(n,n+1]$，$n\ge1$，每个代价至多 $b^2\pi^2/(4n^2)$。因此所有部分积都不超过 $e^B$，其中
 
-$$
+```math
 B=\frac{b\pi D\log 2}{\delta}
 +\frac{b^2\pi^2D}{4}\sum_{n=1}^{\infty}\frac{\log(n+2)}{n^2}.
-$$
+```
 
 级数由 $\log(n+2)=O(\sqrt n)$ 收敛。于是 $F=\lim F_n$ 可测且
 $e^{-b|x|}\le F(x)\le2e^B e^{-b|x|}$。无需假设相邻节点有正的统一间隔。
@@ -67,18 +67,18 @@ $e^{-b|x|}\le F(x)\le2e^B e^{-b|x|}$。无需假设相邻节点有正的统一�
 $q=e^b(\rho*F)$。三角不等式给出 $q(x)\ge e^b e^{-b(|x|+1)}$。
 将导数移到紧支撑核上（在每个紧区间上用有界的核导数与可积的 $F$ 支配），得到
 
-$$
+```math
 e^{b|x|}|q^{(k)}(x)|\le 2 e^{2b+B}\|\rho^{(k)}\|_1 .
-$$
+```
 
 所以可取 $H_{b,D}=b\pi D\log 2$，与导数阶数无关。
 
 ## 零点不会在极限中丢失
 
-在 $|\Re z|<b$ 的任意紧子集，取 $a=\max|\Re z|<b$。
+在 $|\Re z| < b$ 的任意紧子集，取 $a=\max|\Re z| < b$。
 第 $\ell$ 阶变换导数的被积函数由 $2e^B|x|^\ell e^{-(b-a)|x|}$ 一致支配，故可在积分号下求导并对 $F_n$ 取极限。
 固定非零节点，其全部副本都在某个有限前缀中。此后
-$\widehat F_n(z)=\widehat s(z)\prod_{k<n}\cosh(bh_k)\cosh(zh_k)$
+$\widehat F_n(z)=\widehat s(z)\prod_{k=0}^{n-1}\cosh(bh_k)\cosh(zh_k)$
 的前 $m_\gamma$ 个导数（从零阶起）在 $i\gamma$ 都为零，极限亦然。
 最后由绝对可积性和 Fubini 定理，
 $\widehat q=e^b\widehat\rho\,\widehat F$。乘上整函数保留这些零点及至少所要求的重数。证毕。
