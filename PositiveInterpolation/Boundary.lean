@@ -46,15 +46,15 @@ private theorem slope_bound {z : ℂ} {r D : ℝ} (hr : 0 < r) {f : ℂ → ℂ}
 
 /-- Passing a complex derivative under a bounded contour functional.
 Two applications of the maximum principle give a uniform Taylor remainder. -/
-theorem Boundary.diff (L : Boundary S P) {z : ℂ} {r D : ℝ} (hr : 0 < r)
+theorem Boundary.hasDeriv (L : Boundary S P) {z : ℂ} {r D : ℝ} (hr : 0 < r)
     (hD : 0 ≤ D) (F : ℂ → ℂ → ℂ)
     (hd : ∀ w ∈ S, DifferentiableOn ℂ (fun t => F t w) (closedBall z r))
     (hb : ∀ w ∈ S, ∀ t ∈ closedBall z r, ‖F t w‖ ≤ D) :
-    DifferentiableAt ℂ (fun t => L.op (F t)) z := by
+    HasDerivAt (fun t => L.op (F t)) (L.op fun w => deriv (fun t => F t w) z) z := by
   let d := fun w => deriv (fun t => F t w) z
   let B := ((D+D)/r+(D+D)/r)/r
   have hB : 0 ≤ B := by unfold B; positivity
-  suffices HasDerivAt (fun t => L.op (F t)) (L.op d) z from this.differentiableAt
+  change HasDerivAt _ (L.op d) z
   rw [hasDerivAt_iff_tendsto_slope, ← tendsto_sub_nhds_zero_iff]
   have ht : Tendsto (fun t => P * (‖t-z‖ * B)) (𝓝[≠] z) (𝓝 0) := by
     have hx : Continuous (fun t => P * (‖t-z‖ * B)) := by fun_prop
@@ -74,4 +74,11 @@ theorem Boundary.diff (L : Boundary S P) {z : ℂ} {r D : ℝ} (hr : 0 < r)
   rw [← div_eq_inv_mul, ← slope_def_field, ← dslope_of_ne _ htz, ← dslope_same,
     ← sub_smul_dslope, norm_smul]
   exact mul_le_mul_of_nonneg_left he (norm_nonneg _)
+
+theorem Boundary.diff (L : Boundary S P) {z : ℂ} {r D : ℝ} (hr : 0 < r)
+    (hD : 0 ≤ D) (F : ℂ → ℂ → ℂ)
+    (hd : ∀ w ∈ S, DifferentiableOn ℂ (fun t => F t w) (closedBall z r))
+    (hb : ∀ w ∈ S, ∀ t ∈ closedBall z r, ‖F t w‖ ≤ D) :
+    DifferentiableAt ℂ (fun t => L.op (F t)) z :=
+  (L.hasDeriv hr hD F hd hb).differentiableAt
 end PositiveInterpolation.Strip

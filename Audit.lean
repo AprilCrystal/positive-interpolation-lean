@@ -14,6 +14,13 @@ open PositiveInterpolation
 #print axioms PositiveInterpolation.Strip.Fast.jet_eq
 #print axioms PositiveInterpolation.Strip.Input.estimate
 #print axioms PositiveInterpolation.Window.Contours.support
+#print axioms PositiveInterpolation.Strip.Box.inside_near
+#print axioms PositiveInterpolation.Strip.Box.outside_near
+#print axioms PositiveInterpolation.Window.StripData.interpolate
+#print axioms PositiveInterpolation.Window.StripData.support
+#print axioms PositiveInterpolation.Window.lemma610
+#print axioms PositiveInterpolation.Window.lemma611
+#print axioms PositiveInterpolation.Window.Example.model
 
 -- Regression checks for both signs, repeated nodes, and finite-list padding.
 example {r : ℝ} (hr : 0 < r) :

@@ -1,10 +1,18 @@
 # Positive interpolation in Lean 4
 
-A deterministic proof of **Lemma 6.7 (Positive majorant)** in OpenAI, [*Artin holomorphy and positive interpolation*](https://github.com/openai/math/tree/main/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026), December 25, 2026 edition, p. 24.
+Lean 4 proofs for three lemmas from §6 of OpenAI, [*Artin holomorphy and positive interpolation*](https://github.com/openai/math/tree/main/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026), December 25, 2026 edition, pp. 24–27.
 
-[中文证明](docs/proof.zh.md) · [Lean theorem](PositiveInterpolation/Majorant.lean) · [Input assumptions](PositiveInterpolation.lean) · [Audit](Audit.lean)
+| Result | Lean entry point | 中文证明 |
+|---|---|---|
+| 6.7 · Deterministic positive majorant | [positive_majorant](PositiveInterpolation/Majorant.lean) | [正函数与指定零点](docs/proof.zh.md) |
+| 6.10 · Interpolation on one contour | [Window.lemma610](PositiveInterpolation/Seminorm.lean) | [高斯因子与分簇插值](docs/clusters.zh.md) |
+| 6.11 · One support step | [Window.lemma611](PositiveInterpolation/Seminorm.lean) | [截断与导数损失](docs/clusters.zh.md) |
 
-## Result
+All entry points are under `PositiveInterpolation`. Import `PositiveInterpolation` to use them. [Audit.lean](Audit.lean) lists the checked declarations.
+
+**Scope.** The proof of 6.7 starts from [node data](PositiveInterpolation.lean). Lemmas 6.10 and 6.11 take the preceding results (6.5) and Lemma 6.8 as [StripData](PositiveInterpolation/Levels.lean). The general infinite product and the choice of heights are outside these three proofs. Both Cauchy formulas, the cluster assignment and the norm bounds are proved in Lean. The full iteration in Theorem 6.4 is a separate problem.
+
+## Lemma 6.7
 
 For a symmetric discrete set of real frequencies with symmetric multiplicities satisfying (6.1), let $\delta>0$ be any lower bound on the absolute values of the nonzero frequencies. For every $b>0$ we construct a smooth real function $q$ with
 
@@ -14,7 +22,7 @@ q(x)\ge e^{-b|x|},\qquad
 \le C(b,D,j)\exp\left(\frac{b\pi D\log 2}{\delta}\right).
 ```
 
-Its bilateral Laplace transform with kernel $e^{zx}$ is analytic on $|\Re z| < b$ and vanishes at every nonzero $i\gamma$ to at least the prescribed order. There is no separation assumption between distinct nonzero frequencies. The full positive interpolation theorem remains a separate problem.
+Its bilateral Laplace transform with kernel $e^{zx}$ is analytic on $|\Re z| < b$ and vanishes at every nonzero $i\gamma$ to at least the prescribed order. There is no separation assumption between distinct nonzero frequencies.
 
 ## Why the construction works
 
@@ -28,18 +36,19 @@ The normalization makes $s\le T_hs\le \cosh^2(bh)s$. Positivity propagates these
 
 Take the increasing pointwise limit and smooth once with a scaled compactly supported bump. Removing the first step commutes with taking this limit and with smoothing. On the transform side this gives a factor $\cosh(bh)\cosh(zh)$ for each occurrence of a node. Any prescribed finite number of copies can be accounted for in a finite prefix.
 
-## Contour interpolation and support
+## Lemmas 6.10 and 6.11
 
-[中文证明与定量估计 · Lemmas 6.10 and 6.11](docs/clusters.zh.md)
+The nodal function is holomorphic and bounded by one on the strip of half-width b + 1. Each rectangle has half-width a/2 and is cut at heights between n and n + 1/2. Its boundary must satisfy the polynomial lower bound on the nodal function from Lemma 6.8. [Example.model](PositiveInterpolation/Example.lean) constructs these data for a zero of arbitrary multiplicity at the origin.
 
-The combined Lean theorem is [Contours.support](PositiveInterpolation/Contours.lean). It takes contour geometry, the two ordinary Cauchy identities, and a smooth input family with common weighted derivative bounds. It constructs both nonnegative functions and a shared correction at zero. The proof uses the supremum over all labels and all contour points, including zero in the set so empty label types are allowed.
+* [Box](PositiveInterpolation/Box.lean) integrates along four oriented edges. [Extension](PositiveInterpolation/Extension.lean) extends the functional and proves agreement on continuous boundary values. [Winding](PositiveInterpolation/Winding.lean) proves the integral of the simple pole is constant in the interior. [Normalize](PositiveInterpolation/Normalize.lean) bounds its modulus from below using just the right edge. [CauchyBox](PositiveInterpolation/CauchyBox.lean) proves the interior and exterior Cauchy identities.
+* [Levels](PositiveInterpolation/Levels.lean) assigns each node to exactly one cluster and derives the derivative bound on the smaller strip. [Cluster](PositiveInterpolation/Cluster.lean) factors out a Gaussian and proves the required vanishing orders. [ShiftLine](PositiveInterpolation/ShiftLine.lean) and [Invert](PositiveInterpolation/Invert.lean) give the spatial decay and Fourier inversion. [Interpolation](PositiveInterpolation/Interpolation.lean) proves (6.7) uniformly in the center and label.
+* [Decay](PositiveInterpolation/Decay.lean) proves (6.6) by integration by parts. [Scales](PositiveInterpolation/Scales.lean) reduces the logarithmic window coefficient from M + 5 to M + 3. Both sums have a common inverse-square majorant. This gives the derivative loss below, with no claim of optimality.
 
-* [Decay](PositiveInterpolation/Decay.lean) proves (6.6) by repeated integration by parts with an explicit constant independent of the labels. [Moments](PositiveInterpolation/Moments.lean) proves differentiability on the full open strip.
-* **6.10, conditional on contour data.** [Cluster](PositiveInterpolation/Cluster.lean) proves the jet orders and (6.7) from [Control](PositiveInterpolation/Contour.lean), a [bounded boundary functional](PositiveInterpolation/Boundary.lean) and the ordinary Cauchy formula for the rescaled input near each node. The concrete rectangle functional and its Cauchy formula have not yet been instantiated. [Gaussian](PositiveInterpolation/Gaussian.lean), [ShiftLine](PositiveInterpolation/ShiftLine.lean) and [Invert](PositiveInterpolation/Invert.lean) prove the derivative bounds, rectangular line shift and exact Fourier inversion on the strip.
-* **6.11, construction from the packet estimates.** [Scales](PositiveInterpolation/Scales.lean) verifies the shorter logarithmic windows with coefficient M + 3. Both retained and discarded terms have a summable inverse-square majorant. [OneStep](PositiveInterpolation/OneStep.lean) proves the support, positivity, smoothness, exact jet identities and derivative bounds, using the existence of packets as input. [Link](PositiveInterpolation/Link.lean) supplies those packets from the contour family and (6.6). The real correction at zero is shared across labels.
-* [Moments](PositiveInterpolation/Moments.lean) proves the moment definition of a jet equals the complex derivative. [JetOrder](PositiveInterpolation/JetOrder.lean) and [JetSum](PositiveInterpolation/JetSum.lean) connect orders, translations, real parts and summation. [Cutoff](PositiveInterpolation/Cutoff.lean) provides a fixed smooth cutoff with uniform bounds, used by [Partition](PositiveInterpolation/Partition.lean) and [Step](PositiveInterpolation/Step.lean).
+```math
+k=\lceil M+2+(a+B)C(M+3)\rceil.
+```
 
-The constants are encoded explicitly. In Contours.support, N(l) bounds the input seminorm of order l. The internal packet estimates absorb the integration-by-parts constant into this bound. The output bounds are stated for every derivative order individually. Taking a finite maximum gives the seminorm estimates.
+[OneStep](PositiveInterpolation/OneStep.lean) constructs the nonnegative functions using a common zero-frequency correction for all labels. [Support](PositiveInterpolation/Support.lean) and [Seminorm](PositiveInterpolation/Seminorm.lean) express the final result in complex derivatives and weighted sup norms as in Definition 6.1. The retained part uses the input seminorm of order j + k. The remainder uses order max(0, j − 1). The constants are explicit functions of the strip, density and contour parameters and the derivative order.
 
 ## Verify
 
@@ -52,7 +61,7 @@ bash scripts/audit.sh
 
 The toolchain and mathlib are pinned to v4.24.0. If the default mathlib cache is unavailable, this version supports `USE_FRO_CACHE=1 lake exe cache get`. The script builds the library, runs regression examples and checks that the audited theorems depend only on propext, Classical.choice and Quot.sound.
 
-## Proof map
+## Proof map for Lemma 6.7
 
 | File | Mathematical step |
 |---|---|
