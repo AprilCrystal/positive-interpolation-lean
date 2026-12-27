@@ -4,6 +4,10 @@ open PositiveInterpolation
 
 #print axioms PositiveInterpolation.Nodes.of_unit_intervals
 #print axioms PositiveInterpolation.positive_majorant
+#print axioms PositiveInterpolation.Strip.Control.jets
+#print axioms PositiveInterpolation.Strip.Control.estimate
+#print axioms PositiveInterpolation.Window.tail_scale
+#print axioms PositiveInterpolation.Window.keep_scale
 
 -- Regression checks for both signs, repeated nodes, and finite-list padding.
 example {r : ℝ} (hr : 0 < r) :

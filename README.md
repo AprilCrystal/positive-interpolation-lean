@@ -14,7 +14,7 @@ q(x)\ge e^{-b|x|},\qquad
 \le C(b,D,j)\exp\left(\frac{b\pi D\log 2}{\delta}\right).
 ```
 
-Its bilateral Laplace transform with kernel $e^{zx}$ is analytic on $|\Re z| < b$ and vanishes at every nonzero $i\gamma$ to at least the prescribed order. There is no separation assumption between distinct nonzero frequencies. The scope here ends at Lemma 6.7. The full positive interpolation theorem remains a separate problem.
+Its bilateral Laplace transform with kernel $e^{zx}$ is analytic on $|\Re z| < b$ and vanishes at every nonzero $i\gamma$ to at least the prescribed order. There is no separation assumption between distinct nonzero frequencies. The full positive interpolation theorem remains a separate problem.
 
 ## Why the construction works
 
@@ -28,6 +28,13 @@ The normalization makes $s\le T_hs\le \cosh^2(bh)s$. Positivity propagates these
 
 Take the increasing pointwise limit and smooth once with a scaled compactly supported bump. Removing the first step commutes with taking this limit and with smoothing. On the transform side this gives a factor $\cosh(bh)\cosh(zh)$ for each occurrence of a node. Any prescribed finite number of copies can be accounted for in a finite prefix.
 
+## Contour interpolation and support
+
+[中文证明与定量估计 · Lemmas 6.10 and 6.11](docs/clusters.zh.md)
+
+* **6.10, conditional on contour data.** [Cluster](PositiveInterpolation/Cluster.lean) proves the jet orders and (6.7) from [Control](PositiveInterpolation/Contour.lean), a [bounded boundary functional](PositiveInterpolation/Boundary.lean) and the ordinary Cauchy formula for the rescaled input near each node. The concrete rectangle functional and its Cauchy formula have not yet been instantiated. [Gaussian](PositiveInterpolation/Gaussian.lean), [ShiftLine](PositiveInterpolation/ShiftLine.lean) and [Invert](PositiveInterpolation/Invert.lean) prove the derivative bounds, rectangular line shift and exact Fourier inversion on the strip.
+* **6.11, estimates.** [Scales](PositiveInterpolation/Scales.lean) verifies the shorter logarithmic windows with coefficient M + 3. Both retained and discarded terms have a summable inverse-square majorant.
+
 ## Verify
 
 Install [elan](https://github.com/leanprover/elan), then run from the repository root.
@@ -37,7 +44,7 @@ lake exe cache get
 bash scripts/audit.sh
 ~~~
 
-The toolchain and mathlib are pinned to v4.24.0. If the default mathlib cache is unavailable, this version supports `USE_FRO_CACHE=1 lake exe cache get`. The script builds the library, runs regression examples and checks that both the input adapter and the main theorem depend only on propext, Classical.choice and Quot.sound.
+The toolchain and mathlib are pinned to v4.24.0. If the default mathlib cache is unavailable, this version supports `USE_FRO_CACHE=1 lake exe cache get`. The script builds the library, runs regression examples and checks that the audited theorems depend only on propext, Classical.choice and Quot.sound.
 
 ## Proof map
 
