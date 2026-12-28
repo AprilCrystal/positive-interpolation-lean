@@ -1,6 +1,6 @@
 # 从一个频率簇到一次正插值
 
-本文讨论 [原文](https://github.com/openai/math/blob/main/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026/paper.pdf) 第 25–27 页的两个引理。以下为数学证明，Lean 覆盖范围单独列在仓库首页。
+本文讨论 [原文](https://github.com/openai/math/blob/main/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026/paper.pdf) 第 25–27 页的两个引理。前置的[无穷乘积和选高](product.zh.md)给出所需的全部轮廓数据。
 
 ## 6.10　把所有平滑作用移到轮廓外
 
@@ -8,13 +8,18 @@
 
 1. $`U`$ 在稍宽的带内全纯，在 $`|\Re z|\le b`$ 上 $`U,U'`$ 一致有界，在 $`i\gamma`$ 的零点阶数为 $`m_\gamma`$。
 2. $`C_n`$ 取正向，长度至多 $`2a+4`$，其上 $`|\Re w|\le a/2`$，$`|\Im w-n|\le 2`$，且 $`|U(w)|^{-1}\le C_*r_n^M`$，其中 $`r_n=2+|n|`$。
-3. $`F=\widehat f`$ 在矩形及邻域全纯。记 $`M_n`$ 为所有标签、轮廓上 $`|F|`$ 的最大值。下文固定一个标签，设 $`u=u_n`$。
+3. $`F=\widehat f`$ 在矩形及邻域全纯。记 $`M_n`$ 为所有标签、轮廓上 $`|F|`$ 的上确界。下文固定一个标签，设 $`u=u_n`$。
 
 先把目标数据除以一个永不为零的高斯函数，再在积分外乘回来。令
 
 ```math
 G(z)=e^{(z-in)^2},\qquad
-d(w)=\frac{e^{-wu} F(w)}{G(w)},\qquad
+d(w)=\frac{e^{-wu} F(w)}{G(w)}.
+```
+
+用轮廓上的差商定义
+
+```math
 V(z)=G(z)\frac1{2\pi i}\int_{C_n}
 \frac{d(w)}{U(w)}\frac{U(w)-U(z)}{w-z}\,dw.
 ```
@@ -47,7 +52,12 @@ v(x)=\frac1{2\pi}\int_{\mathbb R}e^{-(\sigma+iy)t} V(\sigma+iy)\,dy.
 矩形移线时水平边被高斯压到零，故任意 $`|\sigma|\le b`$ 给出同一函数。先固定一条线逐阶求导，每次乘 $`-(\sigma+iy)`$，再按 $`t`$ 的符号取 $`\sigma=b`$ 或 $`-b`$。由于 $`|\sigma+iy|\le r_n(b+1+|y-n|)`$，得到
 
 ```math
-|v^{(j)}(x)|\le C_j e^{a|u|} r_n^{M+j}M_n e^{-b|x-u|},\qquad
+|v^{(j)}(x)|\le C_j e^{a|u|} r_n^{M+j}M_n e^{-b|x-u|}.
+```
+
+其中可取
+
+```math
 C_j=\frac{C_0}{2\pi}\int_{\mathbb R}(b+1+|s|)^j e^{-s^2}\,ds.
 ```
 
@@ -69,7 +79,12 @@ k=\lceil M+2+(a+B)C(M+3)\rceil.
 **先补正，再截断。** 对所有标签使用同一个补偿项。记 $`q_b`$ 为[引理 6.7](proof.zh.md) 的函数，$`C_0'`$ 为 (6.7) 的零阶常数。令
 
 ```math
-p_n=\Re v_n+C'_0 e^{a|u_n|}r_n^M M_n q_b(x-u_n),\qquad
+p_n=\Re v_n+C'_0 e^{a|u_n|}r_n^M M_n q_b(x-u_n).
+```
+
+把每项分为两部分并分别求和，
+
+```math
 P_1=\sum_n\psi_n p_n,\quad f_1=\sum_n(1-\psi_n)p_n .
 ```
 
@@ -107,8 +122,10 @@ e^{-L_n}r_n^{M+j-l}=e^{-A}r_n^{-3+j-l}\le e^{-A}r_n^{-2}.
 各阶级数由同一可求和序列控制，因此可以逐阶求导。对 $`0\le i\le j`$ 取有限最大值，即得
 
 ```math
-\|P_1\|_{B,j}\ll_j e^{H/\delta+(a+B)CA}N_{j+k},\qquad
-\|f_1\|_{a,j}\ll_j e^{H/\delta-A}N_{\max(0,j-1)}.
+\begin{aligned}
+\|P_1\|_{B,j}&\ll_j e^{H/\delta+(a+B)CA}N_{j+k},\\
+\|f_1\|_{a,j}&\ll_j e^{H/\delta-A}N_{\max(0,j-1)}.
+\end{aligned}
 ```
 
 两者非负，且 $`P_1`$ 在闭集 $`E`$ 外恒零，故支撑包含于 $`E`$。
@@ -127,7 +144,7 @@ e^{-L_n}r_n^{M+j-l}=e^{-A}r_n^{-3+j-l}\le e^{-A}r_n^{-2}.
 1\le C_* r_n^M |U(w)|.
 ```
 
-写成乘积能同时排除边界零点，因为 Lean 中零的逆元等于零。常数 $`C_*,M`$ 的统一性来自引理 6.8。一般节点集的无穷乘积和选高证明仍属于上游输入。
+写成乘积能同时排除边界零点，因为 Lean 中零的逆元等于零。常数 $`C_*,M`$ 的统一性来自引理 6.8。[Window.standardStrip](../PositiveInterpolation/Rectangles.lean) 从一般节点的局部计数界构造这组数据，取 $`C_*=1`$。引理 6.10 和 6.11 保留这种通用写法，下面的有限例子也能用。
 
 程序在半径 $`1/2`$ 的圆上用柯西估计得到 $`|U'|\le2`$。节点 $`i\gamma`$ 所属簇的编号只可能是 $`\lfloor\gamma\rfloor`$ 或前一个整数。用对应的水平边比较一次即可决定。严格递增的高度及边界无零点保证唯一性。
 
@@ -162,3 +179,5 @@ h_n=n+1/2,\qquad U(z)=\left(\frac{z}{z+2(b+1)}\right)^k.
 此时零频在编号 $`-1`$ 的簇内。所有边界点到原点的距离至少为 $`1/2`$，故可取 $`M=0`$ 和 $`C_*=(1+4(b+1))^k`$。
 
 文件末尾将重数取为三，给出两个可直接调用的例子。`triple_interpolation` 验证零阶、一阶和二阶变换数据只来自编号为 $`-1`$ 的簇。`triple_half_line` 取 $`E=[0,\infty)`$，以 $`[0,L]`$ 满足区间条件。此时取 $`a=1`$、$`B=2`$、$`A=C=1`$，对任意满足衰减条件的输入，都得到支撑在右半轴的保留部分及各标签共用的三个实修正量。
+
+[继续读定理 6.4 的迭代与平移](theorem64.zh.md)

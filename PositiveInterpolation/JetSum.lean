@@ -54,11 +54,11 @@ theorem jet_real (h : Fast f a C) (hz : z.re = 0) (j : ℕ) :
   simp only [kernelJ, map_mul, map_pow, Complex.conj_ofReal, ← Complex.exp_conj, starRingEnd_self_apply]
   ring
 
-theorem jet_sum {v : ℤ → ℝ → ℂ} {W : ℤ → ℝ} (ha : 0 < a)
+theorem jet_hasSum {ι : Type*} [Countable ι] {v : ι → ℝ → ℂ} {W : ι → ℝ} (ha : 0 < a)
     (hv : ∀ n, Fast (v n) a (W n)) (hw : Summable W) (hz : z.re = 0) (j : ℕ) :
-    jet j z (fun x => ∑' n, v n x) = ∑' n, jet j z (v n) := by
+    HasSum (fun n => jet j z (v n)) (jet j z (fun x => ∑' n, v n x)) := by
   obtain ⟨d,c,hd,hc,h⟩ := factors ha j
-  have hi (n : ℤ) := (hv n).jet_int hz j
+  have hi (n : ι) := (hv n).jet_int hz j
   have hs : Summable (fun n => ∫ x, ‖kernelJ j z x * v n x‖) := by
     apply ((hw.mul_right c).mul_right (∫ x : ℝ, exp (-(d*|x|)))).of_nonneg_of_le
     · exact fun _ => integral_nonneg fun _ => norm_nonneg _
@@ -69,9 +69,12 @@ theorem jet_sum {v : ℤ → ℝ → ℂ} {W : ℤ → ℝ} (ha : 0 < a)
     have t := (h (v n) _ (hv n)).est z x
     rw [integrand] at t
     simpa [hz] using t
-  simp only [jet_def]
-  rw [integral_tsum_of_summable_integral_norm hi hs]
-  simp only [tsum_mul_left]
+  simpa only [jet_def,tsum_mul_left] using hasSum_integral_of_summable_integral_norm hi hs
+
+theorem jet_sum {v : ℤ → ℝ → ℂ} {W : ℤ → ℝ} (ha : 0 < a)
+    (hv : ∀ n, Fast (v n) a (W n)) (hw : Summable W) (hz : z.re = 0) (j : ℕ) :
+    jet j z (fun x => ∑' n, v n x) = ∑' n, jet j z (v n) :=
+  (jet_hasSum ha hv hw hz j).tsum_eq.symm
 
 theorem cluster_sum {v : ℤ → ℝ → ℂ} {W : ℤ → ℝ} (ha : 0 < a)
     (hv : ∀ n, Fast (v n) a (W n)) (hw : Summable W) (hz : z.re = 0)

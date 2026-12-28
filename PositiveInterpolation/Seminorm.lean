@@ -24,18 +24,26 @@ structure Decays (a : ℝ) (f : J → ℝ → ℝ) : Prop where
 theorem Decays.nonneg (h : Decays a f) (j) : 0 ≤ seminorm a f j :=
   le_csSup (h.finite j) (mem_insert _ _)
 
-theorem Decays.input (h : Decays a f) (t : J) : Input (f t) a (seminorm a f) := by
-  refine ⟨h.pos,h.smooth t,?_,?_⟩
-  · intro i j hij
-    apply csSup_le (show (samples a f i).Nonempty from ⟨0,mem_insert _ _⟩)
-    rintro y (rfl|⟨u,l,hl,x,rfl⟩)
-    · exact h.nonneg _
-    exact le_csSup (h.finite j) (Or.inr ⟨u,l,hl.trans hij,x,rfl⟩)
-  · intro i x
-    rw [exp_neg,← div_eq_mul_inv,le_div_iff₀ (exp_pos _),mul_comm]
-    exact le_csSup (h.finite i) (Or.inr ⟨t,i,le_rfl,x,rfl⟩)
+theorem Decays.mono (h : Decays a f) : Monotone (seminorm a f) := by
+  intro i j hij
+  apply csSup_le (show (samples a f i).Nonempty from ⟨0,mem_insert _ _⟩)
+  rintro y (rfl|⟨u,l,hl,x,rfl⟩)
+  · exact h.nonneg _
+  exact le_csSup (h.finite j) (Or.inr ⟨u,l,hl.trans hij,x,rfl⟩)
 
-private theorem as_norm {K : ℕ → ℝ} (ha : 0 < a) (hf : ∀ t, ContDiff ℝ ∞ (f t))
+theorem Decays.within (h : Decays a f) (t : J) (j : ℕ) :
+    Within (f t) a j (seminorm a f j) :=
+  fun i hi x => le_csSup (h.finite j) (Or.inr ⟨t,i,hi,x,rfl⟩)
+
+theorem Decays.input (h : Decays a f) (t : J) : Input (f t) a (seminorm a f) := by
+  refine ⟨h.pos,h.smooth t,h.mono,fun i x => ?_⟩
+  rw [exp_neg,← div_eq_mul_inv,le_div_iff₀ (exp_pos _),mul_comm]
+  exact h.within t i i le_rfl x
+
+theorem Decays.fast (h : Decays a f) (t : J) : Fast (asC (f t)) a (seminorm a f 0) := by
+  simpa using (h.input t).fast 0
+
+theorem decays_of_bounds {K : ℕ → ℝ} (ha : 0 < a) (hf : ∀ t, ContDiff ℝ ∞ (f t))
     (hk : ∀ j, 0 ≤ K j) (h : ∀ t j, Within (f t) a j (K j)) :
     Decays a f ∧ ∀ j, seminorm a f j ≤ K j := by
   have hu (j) : K j ∈ upperBounds (samples a f j) := by
@@ -71,10 +79,10 @@ theorem lemma611 (s : StripData m a (rate a B C) R M)
   intro H K
   have hk (j) : 0 ≤ K j := add_nonneg (env_pos _ _) (env_pos _ _)
   obtain ⟨p,g,c,h⟩ := s.support hδ hb hc hA he hr hf.nonneg hf.input
-  have hp := as_norm (hf.pos.trans hb) (fun t => (h t).1)
+  have hp := decays_of_bounds (hf.pos.trans hb) (fun t => (h t).1)
     (fun j => mul_nonneg (mul_nonneg (hk j) (exp_pos _).le) (hf.nonneg _))
     (fun t => (h t).2.2.2.2.2.2.1)
-  have hg := as_norm hf.pos (fun t => (h t).2.1)
+  have hg := decays_of_bounds hf.pos (fun t => (h t).2.1)
     (fun j => mul_nonneg (mul_nonneg (hk j) (exp_pos _).le) (hf.nonneg _))
     (fun t => (h t).2.2.2.2.2.2.2)
   exact ⟨p,g,c,hp.1,hg.1,fun t => (h t).2.2.1,fun t => (h t).2.2.2.1,

@@ -1,6 +1,6 @@
 # 引理 6.7 的确定性证明
 
-原文为 OpenAI 的 [Artin holomorphy and positive interpolation](https://github.com/openai/math/blob/main/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026/paper.pdf)（2026-12-25），定义 6.1、6.2，定理 6.4 和第 24 页引理 6.7。形式化定理为 PositiveInterpolation.positive_majorant。下文给出直观证明，末节说明 Lean 中的具体选择。
+原文为 OpenAI 的 [Artin holomorphy and positive interpolation](https://github.com/openai/math/blob/main/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026/paper.pdf)（2026-12-25），定义 6.1、6.2，定理 6.4 和第 24 页引理 6.7。形式化定理为 [positive_majorant](../PositiveInterpolation/Majorant.lean)。下文给出直观证明，末节说明 Lean 中的具体选择。
 
 ## 目标
 
@@ -19,7 +19,7 @@ $`\widehat q(z)=\int_{\mathbb R}e^{zx}q(x)\,dx`$
 \le C_{b,D,j}\exp(H_{b,D}/\delta).
 ```
 
-零频无需消去。关键是高频移动代价要按步长的平方计算，低频则只能按步长的一次方计算。
+零频无需消去。关键是高频时用步长的平方估计代价，低频时用步长的一次方保住对 $`1/\delta`$ 的线性对数界。
 
 ## 一步同时保住下界和消去频率
 
@@ -51,7 +51,7 @@ F_n\le s\prod_{k=0}^{n-1}\cosh^2(bh_k).
 
 由 $`\cosh v\le e^{|v|}`$ 和 $`\cosh v\le e^{v^2/2}`$（后者可逐项比较幂级数），每步的对数代价至多 $`\min(2|v|,v^2)`$。
 在 $`(0,1]`$ 中计重至多 $`D\log 2`$ 个节点，每个代价至多 $`b\pi/\delta`$。
-在 $`(n,n+1]`$中，取正整数 $`n`$，每个代价至多 $`b^2\pi^2/(4n^2)`$。因此所有部分积都不超过 $`e^B`$，其中
+在 $`(n,n+1]`$ 中，取正整数 $`n`$，每个代价至多 $`b^2\pi^2/(4n^2)`$。因此所有部分积都不超过 $`e^B`$，其中
 
 ```math
 B=\frac{b\pi D\log 2}{\delta}
@@ -85,7 +85,7 @@ $`\widehat q=e^b\widehat\rho\,\widehat F`$。乘上整函数保留这些零点�
 
 ## 与 Lean 证明逐项对照
 
-Lean 中用 $`m:\mathbb R\to\mathbb N`$ 表示重数，在节点集以外取零。由离散性得可数性，把每个正节点的各个副本分别编码到自然数中，空余位置对应恒等算子。因而无需单独讨论空集或有限集。
+Lean 中用 $`m:\mathbb R\to\mathbb N`$ 表示重数，在节点集以外取零。[单位区间计数](../PositiveInterpolation/Counting.lean)先给出局部有限性，再给出可数性。把每个正节点的各个副本分别编码到自然数中，空余位置对应恒等算子。因而无需单独讨论空集或有限集。
 
 ### 计数
 
@@ -112,3 +112,5 @@ q_h=T_{h_0}q_{\tau h}.
 ```
 
 由指数衰减，带内各变换均解析。每取出一步就得到一个解析因子 $`\cosh(bh_0)\cosh(zh_0)`$。在目标节点，每遇到一个对应副本，解析零点阶数就至少增加一。所有副本都出现在某个有限前缀中，从而得到要求的重数。这里无需交换高阶导数与序列极限。
+
+[继续读公式 (6.5) 与引理 6.8](product.zh.md)

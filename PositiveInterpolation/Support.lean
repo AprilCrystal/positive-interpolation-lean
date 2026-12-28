@@ -24,7 +24,7 @@ private theorem collect {g : ℝ → ℝ} {q e : ℝ} {c N : ℕ → ℝ} {l : �
   exact mul_le_mul (mul_le_mul_of_nonneg_right ((le_abs_self _).trans hc) (exp_pos _).le)
     (hm (hl hi)) (hn _) (mul_nonneg ((abs_nonneg _).trans hc) (exp_pos _).le)
 
-private theorem sum_decay {a B K L : ℝ} {p g : ℝ → ℝ}
+theorem fast_of_within_add {a B K L : ℝ} {p g : ℝ → ℝ}
     (ha : 0 < a) (hb : a < B) (hp : Continuous p) (hg : Continuous g)
     (h : Within p B 0 K) (h' : Within g a 0 L) :
     Fast (asC (p+g)) a (|K|+|L|) := by
@@ -96,7 +96,7 @@ theorem StripData.support (s : StripData m a (rate a B C) R M)
     unfold c₂ scale adjusted budgetN; ring
   refine ⟨hp,hg,hp₀,hg₀,hs,?_,?_,?_⟩
   · intro γ j hγ
-    have hsum := sum_decay s.pos hb hp.continuous hg.continuous (keep 0) (drop 0)
+    have hsum := fast_of_within_add s.pos hb hp.continuous hg.continuous (keep 0) (drop 0)
     have ht : Fast (asC (f t)) a (N 0) := by simpa using (hf t).fast 0
     rw [← hsum.jet_eq (node_re γ),← ht.jet_eq (node_re γ)]
     exact hj γ j hγ
